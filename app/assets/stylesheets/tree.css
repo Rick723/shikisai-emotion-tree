@@ -94,6 +94,17 @@
   mask: url("shikisai_leaf_color_mask.png") center / 100% 100% no-repeat;
 }
 
+.tree-visual__emotion-link {
+  position: absolute;
+  top: var(--tree-y);
+  left: var(--tree-x);
+  width: 32px;
+  height: 32px;
+  transform:translate(-50%, -50%);
+  border-radius: 100%;
+  cursor:pointer;
+}
+
 .tree-visual__empty {
   margin-top: 16px;
   text-align: center;

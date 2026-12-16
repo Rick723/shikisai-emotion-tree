@@ -33,7 +33,7 @@
       <figure class="tree-visual">
         <div
           class="tree-visual__layers"
-          role="img"
+          role="group"
           aria-label="<%= @emotion_records.empty? ? "#{tree_date_label}の感情がまだない淡い緑の基礎木" : "#{tree_date_label}の感情を#{@emotion_records.size}件重ねた木" %>"
         >
           <%= render "shared/tree_base", alt: "" %>
@@ -44,7 +44,12 @@
               style="--tree-color: <%= record.emotion.color_code %>; --tree-x: <%= record.position_x %>%; --tree-y: <%= record.position_y %>%; --tree-radius: <%= (10 + record.strength * 0.2).round(1) %>%; --tree-opacity: <%= (0.4 + record.afterglow * 0.006).round(3) %>"
               aria-hidden="true"
             ></span>
-            <%= link_to "記録詳細:#{record.id}", emotion_record_path(record.id), class: "button button--primary" %>
+
+            <%= link_to "",
+                        emotion_record_path(record.id),
+                        class: "tree-visual__emotion-link",
+                        style: "--tree-color: #{record.emotion.color_code}; --tree-x: #{record.position_x}%; --tree-y: #{record.position_y}%;",
+                        aria: { label: "#{t("emotions.#{record.emotion.name}")}の詳細を見る" } %>
           <% end %>
         </div>
 
