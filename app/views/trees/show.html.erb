@@ -2,7 +2,12 @@
 <% tree_date_label = @is_today ? "今日" : l(@display_date, format: "%Y年%-m月%-d日") %>
 
 <div class="tree-page">
-  <main class="container tree-page__main">
+  <main
+    class="container tree-page__main"
+    data-controller="emotion-detail"
+    <%# ページのキャッシュ前に感情詳細モーダルを閉じる %>
+    data-action="turbo:before-cache@document->emotion-detail#close"
+  >
     <header class="tree-page__heading">
       <h1 class="tree-page__title">木を見る</h1>
 
@@ -49,7 +54,8 @@
                         emotion_record_path(record.id),
                         class: "tree-visual__emotion-link",
                         style: "--tree-color: #{record.emotion.color_code}; --tree-x: #{record.position_x}%; --tree-y: #{record.position_y}%;",
-                        aria: { label: "#{t("emotions.#{record.emotion.name}")}の詳細を見る" } %>
+                        aria: { label: "#{t("emotions.#{record.emotion.name}")}の詳細を見る" },
+                        data: { turbo_frame: "emotion_detail" } %>
           <% end %>
         </div>
 
@@ -81,6 +87,19 @@
         </ul>
       </section>
     </div>
+
+    <dialog
+      id="emotion-detail"
+      data-emotion-detail-target="dialog"
+      aria-labelledby="emotion-detail-title"
+    >
+      <%= turbo_frame_tag "emotion_detail",
+                          data: { action: "turbo:frame-load->emotion-detail#open" } %>
+
+      <button type="button" data-action="click->emotion-detail#close">
+        閉じる
+      </button>
+    </dialog>
   </main>
 
   <%= render "shared/bottom_nav" %>
