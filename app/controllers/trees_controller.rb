@@ -10,7 +10,6 @@ class TreesController < ApplicationController
                                    .includes(:emotion)
                                    .order(:id)
                                    .load
-    @emotions = Emotion.order(:display_order)
   end
 
   private

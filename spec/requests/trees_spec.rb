@@ -186,14 +186,135 @@ RSpec.describe "Tree", type: :request do
     expect(page.at_css(".tree-visual__empty")).to be_nil
   end
 
-  it "displays the stored emotions in display order with their names and colors" do
+  it "感情記録が0件の場合、件数と案内文を表示する" do
     get tree_path
 
-    items = response.parsed_body.css(".tree-legend__item")
-    expect(items.map { |item| item.text.strip })
-      .to eq(%w[うれしい たのしい 安心した 感謝 悲しい イライラ 不安 その他])
-    expect(items.map { |item| item.at_css(".tree-legend__swatch")["style"] }).to eq(
-      Emotion.order(:display_order).map { |emotion| "background-color: #{emotion.color_code}" }
+    # HTTPステータス200が返されることを検証
+    expect(response).to have_http_status(:ok)
+
+    # 変数にtree-recordsというクラスを持つ最初の要素を取得する
+    records = response.parsed_body.at_css(".tree-records")
+
+    # 記録件数の検証
+    expect(records.at_css(".tree-records__title").text.squish)
+      .to eq("この日の感情記録： 0件")
+
+    expect(records.at_css(".tree-records__empty").text.strip)
+      .to eq("感情がまだ記録されていません")
+
+    expect(records.css(".tree-records__item")).to be_empty
+  end
+
+  it "対象日の感情記録件数を正しく表示する" do
+    create(
+      :emotion_record,
+      user: user,
+      emotion: emotion_named("happy"),
+      felt_on: Date.current
     )
+
+    create(
+      :emotion_record,
+      user: user,
+      emotion: emotion_named("happy"),
+      felt_on: Date.current
+    )
+
+    get tree_path
+    records = response.parsed_body.at_css(".tree-records")
+
+    # HTTPステータスが200である
+    expect(response).to have_http_status(:ok)
+
+    # 感情記録を２件作成した場合、見出しに「この日の感情記録： ２件」と表示される
+    expect(records.at_css(".tree-records__title").text.squish)
+      .to eq("この日の感情記録： 2件")
+
+    # 一覧の要素数が２件である。
+    expect(records.css(".tree-records__item").size).to eq(2)
+
+    # 0件時の案内文が存在しない
+    expect(records.at_css(".tree-records__empty")).to be_nil
+  end
+
+  it "メモが１０文字を超える場合、先頭１０文字と省略記号を表示する" do
+    create(:emotion_record, user: user, emotion: emotion_named("happy"), felt_on: Date.current,
+                            memo: "テスト実装は難しいがパズルを解いているみたい")
+
+    get tree_path
+
+    record = response.parsed_body
+
+    expect(response).to have_http_status(:ok)
+    expect(record.at_css(".tree-records__memo").text.strip).to eq("テスト実装は難しいが…")
+  end
+
+  it "同じ種類の感情記録でも個別の詳細リンクを生成する" do
+    # 同じ種類の感情記録を準備する
+    first = create(:emotion_record, user: user, emotion: emotion_named("happy"), felt_on: Date.current)
+    second = create(:emotion_record, user: user, emotion: emotion_named("happy"), felt_on: Date.current)
+
+    get tree_path
+
+    links = response.parsed_body.css(".tree-records__link")
+
+    expect(response).to have_http_status(:ok)
+    expect(links.css(".tree-records__order").map(&:text)).to eq(%w[1件目 2件目])
+    expect(links.pluck("href")).to eq(
+      [
+        emotion_record_path(first.id),
+        emotion_record_path(second.id)
+      ]
+    )
+  end
+
+  it "過去日の木と一覧から本人の対象日の記録だけを同じ詳細フレームにリンクする" do
+    date = Date.yesterday
+    emotion = emotion_named("happy")
+    records = create_list(:emotion_record, 2, user: user, emotion: emotion, felt_on: date)
+    create(:emotion_record, user: user, emotion: emotion, felt_on: Date.current)
+    create(:emotion_record, emotion: emotion, felt_on: date)
+
+    get tree_path, params: { date: date.iso8601 }
+
+    page = response.parsed_body
+    expect(page.css("dialog turbo-frame#emotion_detail").size).to eq(1)
+    %w[.tree-visual__emotion-link .tree-records__link].each do |selector|
+      links = page.css(selector)
+      expect(links.pluck("href")).to eq(records.map { |record| emotion_record_path(record) })
+      expect(links.pluck("data-record-id")).to eq(records.map { |record| record.id.to_s })
+      expect(links.pluck("data-turbo-frame")).to all(eq("emotion_detail"))
+    end
+  end
+
+  it "一覧に感情名、感情色、時分と短いメモを表示する" do
+    emotion = emotion_named("happy")
+    create(:emotion_record, user: user, emotion: emotion, felt_at: "08:07", memo: "<b>朝</b>")
+
+    get tree_path
+
+    link = response.parsed_body.at_css(".tree-records__link")
+    expect(link.at_css(".tree-records__name").text.strip).to eq("うれしい")
+    expect(link.at_css(".tree-records__swatch")["style"]).to eq("background-color: #{emotion.color_code}")
+    expect(link.at_css(".tree-records__time").text.strip).to eq("08:07")
+    expect(link.at_css(".tree-records__memo").text.strip).to eq("<b>朝</b>")
+  end
+
+  it "時刻とメモの未入力を一覧で示す" do
+    create(:emotion_record, user: user, emotion: emotion_named("happy"), felt_at: nil, memo: nil)
+
+    get tree_path
+
+    link = response.parsed_body.at_css(".tree-records__link")
+    expect(link.at_css(".tree-records__time").text.strip).to eq("時刻なし")
+    expect(link.at_css(".tree-records__memo").text.strip).to eq("メモなし")
+  end
+
+  it "10文字のメモを省略記号なしで一覧に表示する" do
+    create(:emotion_record, user: user, emotion: emotion_named("happy"), memo: "あ" * 10)
+
+    get tree_path
+
+    expect(response.parsed_body.at_css(".tree-records__memo").text.strip).to eq("あ" * 10)
   end
 end

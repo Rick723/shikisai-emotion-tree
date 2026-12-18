@@ -345,12 +345,27 @@ RSpec.describe "Emotion input", type: :request do
         page = response.parsed_body
 
         expect(response).to have_http_status(:ok)
-        expect(page.at_css(".emotion-detail_emotion").text.squish).to eq("感情の種類： うれしい")
+        title = page.at_css("h3#emotion-detail-title")
+        expect(title.at_css(".emotion-detail__label").text.strip).to eq("感情の記録")
+        expect(title.text.squish).to eq("感情の記録 うれしい")
         expect(page.at_css(".emotion-detail_strength").text.squish).to eq("強さ： 72")
         expect(page.at_css(".emotion-detail_afterglow").text.squish).to eq("余韻： 64")
         expect(page.at_css(".emotion-detail_date").text.squish).to eq("記録日： 2026-09-10")
         expect(page.at_css(".emotion-detail_time").text.squish).to eq("感じた時刻： 13:45")
         expect(page.at_css(".emotion-detail_memo").text.squish).to eq("メモ： 穏やかな気持ち")
+      end
+
+      it "詳細フレームに選択した記録の見出しと200文字のメモ全文を返す" do
+        memo = "朝と夜。" * 50
+        record = create(:emotion_record, user: user, emotion: Emotion.find_by!(name: "happy"), memo: memo)
+
+        get emotion_record_path(record), headers: { "Turbo-Frame" => "emotion_detail" }
+
+        expect(response).to have_http_status(:ok)
+        frame = response.parsed_body.at_css("turbo-frame#emotion_detail")
+        expect(frame.at_css(".emotion-detail__content")["data-record-id"]).to eq(record.id.to_s)
+        expect(frame.at_css("h3#emotion-detail-title").text.squish).to eq("感情の記録 うれしい")
+        expect(frame.at_css(".emotion-detail_memo").text.strip).to eq("メモ： #{memo}")
       end
 
       it "時刻とメモが未入力でも閲覧できる" do

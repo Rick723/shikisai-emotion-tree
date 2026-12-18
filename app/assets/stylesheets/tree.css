@@ -94,6 +94,17 @@
   mask: url("shikisai_leaf_color_mask.png") center / 100% 100% no-repeat;
 }
 
+.tree-visual__emotion-link {
+  position: absolute;
+  top: var(--tree-y);
+  left: var(--tree-x);
+  width: 32px;
+  height: 32px;
+  transform:translate(-50%, -50%);
+  border-radius: 100%;
+  cursor:pointer;
+}
+
 .tree-visual__empty {
   margin-top: 16px;
   text-align: center;
@@ -103,44 +114,176 @@
   margin: 0 0 16px;
 }
 
-.tree-legend {
-  padding: 28px 24px;
+.tree-records {
+  padding: 20px 16px;
   border: 1px solid var(--color-border);
   border-radius: calc(var(--border-radius) + 10px);
   background-color: var(--color-surface);
+  overflow-wrap: anywhere;
 }
 
-.tree-legend__title {
-  margin: 0 0 24px;
+.tree-records__title {
+  margin: 0 0 12px;
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 500;
 }
 
-.tree-legend__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 16px;
+.tree-records__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tree-legend__item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  text-align: center;
-  overflow-wrap: anywhere;
+.tree-records__item + .tree-records__item {
+  border-top: 1px solid var(--color-border);
 }
 
+.tree-records__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 12px 8px;
+  border-radius: var(--border-radius);
+  text-decoration: none;
+}
+
+.tree-records__link:hover {
+  background-color: var(--color-background);
+}
+
+.tree-visual__emotion-link.is-highlighted {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  background-color: color-mix(in srgb, var(--tree-color) 35%, transparent);
+}
+
+.tree-records__link.is-highlighted {
+  background-color: #eef1e9;
+}
+
+.emotion-detail__swatch,
+.tree-records__swatch,
 .tree-legend__swatch {
   width: 24px;
   height: 24px;
   border: 1px solid rgb(52 57 52 / 15%);
   border-radius: 50%;
+}
+
+.tree-records__order {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tree-records__name {
+  font-weight: 500;
+}
+
+.tree-records__time,
+.tree-records__memo,
+.tree-records__empty {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.tree-records__time {
+  white-space: nowrap;
+}
+
+.tree-records__memo {
+  grid-column: 2 / -1;
+}
+
+.tree-records__empty {
+  margin: 0;
+  text-align: center;
+}
+
+body:has(.emotion-detail:modal) {
+  overflow: hidden;
+}
+
+.emotion-detail {
+  width: min(calc(100% - 40px), 520px);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--border-radius) + 10px);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.emotion-detail::backdrop {
+  background-color: rgb(52 57 52 / 45%);
+}
+
+.emotion-detail[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 20px;
+}
+
+/* Keep scrolling on the content replaced for each record. */
+.emotion-detail turbo-frame {
+  display: contents;
+}
+
+.emotion-detail__content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.emotion-detail__content:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.emotion-detail__swatch {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.emotion-detail__title {
+  margin: 0 0 20px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.emotion-detail__label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.emotion-detail__content p {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  margin: 0;
+  padding-block: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.emotion-detail__content p > span {
+  font-weight: 600;
+}
+
+.emotion-detail__content .emotion-detail_memo {
+  display: block;
+  white-space: pre-wrap;
 }
 
 @media (max-width: 1060px) {
@@ -172,20 +315,17 @@
     max-width: 440px;
   }
 
-  .tree-legend {
+  .tree-records {
     padding: 24px 12px;
   }
 
-  .tree-legend__title {
+  .tree-records__title {
     text-align: center;
   }
 
-  .tree-legend__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px 8px;
-  }
-
-  .tree-legend__item {
-    font-size: 0.8125rem;
+  .emotion-detail {
+    width: min(calc(100% - 24px), 520px);
+    max-height: calc(100dvh - 24px);
+    padding: 24px 16px;
   }
 }

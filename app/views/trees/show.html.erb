@@ -2,7 +2,12 @@
 <% tree_date_label = @is_today ? "今日" : l(@display_date, format: "%Y年%-m月%-d日") %>
 
 <div class="tree-page">
-  <main class="container tree-page__main">
+  <main
+    class="container tree-page__main"
+    data-controller="emotion-detail"
+    <%# ページのキャッシュ前に感情詳細モーダルを閉じる %>
+    data-action="turbo:before-cache@document->emotion-detail#beforeCache"
+  >
     <header class="tree-page__heading">
       <h1 class="tree-page__title">木を見る</h1>
 
@@ -29,21 +34,34 @@
       <% end %>
     </header>
 
+    <p class="tree-page__notice" role="alert" data-emotion-detail-target="error" hidden></p>
+
+    <% detail_link = { turbo_frame: "emotion_detail", emotion_detail_target: "link",
+                       action: "mouseenter->emotion-detail#highlight mouseleave->emotion-detail#clear
+                                focus->emotion-detail#highlight blur->emotion-detail#clear
+                                turbo:click->emotion-detail#start" } %>
     <div class="tree-page__content">
       <figure class="tree-visual">
         <div
           class="tree-visual__layers"
-          role="img"
+          role="group"
           aria-label="<%= @emotion_records.empty? ? "#{tree_date_label}の感情がまだない淡い緑の基礎木" : "#{tree_date_label}の感情を#{@emotion_records.size}件重ねた木" %>"
         >
           <%= render "shared/tree_base", alt: "" %>
 
-          <% @emotion_records.each do |record| %>
+          <% @emotion_records.each_with_index do |record, index| %>
             <span
               class="tree-visual__color"
               style="--tree-color: <%= record.emotion.color_code %>; --tree-x: <%= record.position_x %>%; --tree-y: <%= record.position_y %>%; --tree-radius: <%= (10 + record.strength * 0.2).round(1) %>%; --tree-opacity: <%= (0.4 + record.afterglow * 0.006).round(3) %>"
               aria-hidden="true"
             ></span>
+
+            <%= link_to "",
+                        emotion_record_path(record.id),
+                        class: "tree-visual__emotion-link",
+                        style: "--tree-color: #{record.emotion.color_code}; --tree-x: #{record.position_x}%; --tree-y: #{record.position_y}%;",
+                        aria: { label: "#{t("emotions.#{record.emotion.name}")}の詳細を見る（#{index + 1}件目）" },
+                        data: detail_link.merge(record_id: record.id) %>
           <% end %>
         </div>
 
@@ -55,26 +73,80 @@
         <% end %>
       </figure>
 
-      <section class="tree-legend" aria-labelledby="tree-legend-title">
-        <h2 id="tree-legend-title" class="tree-legend__title">
-          感情の色
+      <section class="tree-records" aria-labelledby="tree-records-title">
+        <h2 id="tree-records-title" class="tree-records__title">
+          この日の感情記録： <%= @emotion_records.size %>件
         </h2>
 
-        <ul class="tree-legend__list">
-          <% @emotions.each do |emotion| %>
-            <li class="tree-legend__item">
-              <span
-                class="tree-legend__swatch"
-                style="background-color: <%= emotion.color_code %>"
-                aria-hidden="true"
-              ></span>
+        <% if @emotion_records.empty? %>
+          <p class="tree-records__empty">
+            感情がまだ記録されていません
+          </p>
+        <% else %>
+          <ul class="tree-records__list">
+            <% @emotion_records.each_with_index do |record, index| %>
+              <li class="tree-records__item">
+                <%= link_to emotion_record_path(record.id),
+                            class: "tree-records__link",
+                            data: detail_link.merge(record_id: record.id) do %>
+                  <span
+                    class="tree-records__swatch"
+                    style="background-color: <%= record.emotion.color_code %>"
+                    aria-hidden="true"
+                  ></span>
 
-              <span><%= t("emotions.#{emotion.name}") %></span>
-            </li>
-          <% end %>
-        </ul>
+                  <span class="tree-records__order"><%= index + 1 %>件目</span>
+                  <span class="tree-records__name">
+                    <%= t("emotions.#{record.emotion.name}") %>
+                  </span>
+
+                  <% if record.felt_at.present? %>
+                    <span class="tree-records__time">
+                      <%= record.felt_at.strftime("%H:%M") %>
+                    </span>
+                  <% else %>
+                    <span class="tree-records__time">時刻なし</span>
+                  <% end %>
+
+                  <% if record.memo.present? %>
+                    <% if record.memo.length <= 10 %>
+                      <span class="tree-records__memo">
+                        <%= record.memo %>
+                      </span>
+                    <% else %>
+                      <span class="tree-records__memo">
+                        <%= record.memo[0, 10] + "…" %>
+                      </span>
+                    <% end %>
+                  <% else %>
+                    <span class="tree-records__memo">メモなし</span>
+                  <% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
       </section>
     </div>
+
+    <dialog
+      id="emotion-detail"
+      class="emotion-detail"
+      data-emotion-detail-target="dialog"
+      data-action="close->emotion-detail#closed"
+      aria-labelledby="emotion-detail-title"
+    >
+      <%= turbo_frame_tag "emotion_detail",
+                          data: { emotion_detail_target: "frame",
+                                  action: "turbo:before-fetch-response->emotion-detail#checkResponse
+                                           turbo:frame-missing->emotion-detail#fail
+                                           turbo:fetch-request-error->emotion-detail#fail
+                                           turbo:frame-load->emotion-detail#open" } %>
+
+      <button type="button" class="button button--secondary" data-action="click->emotion-detail#close">
+        閉じる
+      </button>
+    </dialog>
   </main>
 
   <%= render "shared/bottom_nav" %>
