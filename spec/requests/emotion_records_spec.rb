@@ -353,6 +353,19 @@ RSpec.describe "Emotion input", type: :request do
         expect(page.at_css(".emotion-detail_memo").text.squish).to eq("メモ： 穏やかな気持ち")
       end
 
+      it "詳細フレームに選択した記録の見出しと200文字のメモ全文を返す" do
+        memo = "朝と夜。" * 50
+        record = create(:emotion_record, user: user, emotion: Emotion.find_by!(name: "happy"), memo: memo)
+
+        get emotion_record_path(record), headers: { "Turbo-Frame" => "emotion_detail" }
+
+        expect(response).to have_http_status(:ok)
+        frame = response.parsed_body.at_css("turbo-frame#emotion_detail")
+        expect(frame.at_css(".emotion-detail__content")["data-record-id"]).to eq(record.id.to_s)
+        expect(frame.at_css("#emotion-detail-title").text.strip).to eq("うれしいの感情詳細")
+        expect(frame.at_css(".emotion-detail_memo").text.strip).to eq("メモ： #{memo}")
+      end
+
       it "時刻とメモが未入力でも閲覧できる" do
         record = create(:emotion_record, user: user, felt_at: nil, memo: nil)
 
