@@ -6,7 +6,7 @@
     class="container tree-page__main"
     data-controller="emotion-detail"
     <%# ページのキャッシュ前に感情詳細モーダルを閉じる %>
-    data-action="turbo:before-cache@document->emotion-detail#close"
+    data-action="turbo:before-cache@document->emotion-detail#beforeCache"
   >
     <header class="tree-page__heading">
       <h1 class="tree-page__title">木を見る</h1>
@@ -34,9 +34,12 @@
       <% end %>
     </header>
 
+    <p class="tree-page__notice" role="alert" data-emotion-detail-target="error" hidden></p>
+
     <% detail_link = { turbo_frame: "emotion_detail", emotion_detail_target: "link",
                        action: "mouseenter->emotion-detail#highlight mouseleave->emotion-detail#clear
-                                focus->emotion-detail#highlight blur->emotion-detail#clear" } %>
+                                focus->emotion-detail#highlight blur->emotion-detail#clear
+                                turbo:click->emotion-detail#start" } %>
     <div class="tree-page__content">
       <figure class="tree-visual">
         <div
@@ -130,10 +133,15 @@
       id="emotion-detail"
       class="emotion-detail"
       data-emotion-detail-target="dialog"
+      data-action="close->emotion-detail#closed"
       aria-labelledby="emotion-detail-title"
     >
       <%= turbo_frame_tag "emotion_detail",
-                          data: { action: "turbo:frame-load->emotion-detail#open" } %>
+                          data: { emotion_detail_target: "frame",
+                                  action: "turbo:before-fetch-response->emotion-detail#checkResponse
+                                           turbo:frame-missing->emotion-detail#fail
+                                           turbo:fetch-request-error->emotion-detail#fail
+                                           turbo:frame-load->emotion-detail#open" } %>
 
       <button type="button" class="button button--secondary" data-action="click->emotion-detail#close">
         閉じる
