@@ -153,6 +153,7 @@
   background-color: var(--color-background);
 }
 
+.emotion-detail__swatch,
 .tree-records__swatch,
 .tree-legend__swatch {
   width: 24px;
@@ -183,6 +184,78 @@
 .tree-records__empty {
   margin: 0;
   text-align: center;
+}
+
+body:has(.emotion-detail:modal) {
+  overflow: hidden;
+}
+
+.emotion-detail {
+  width: min(calc(100% - 40px), 520px);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--border-radius) + 10px);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.emotion-detail::backdrop {
+  background-color: rgb(52 57 52 / 45%);
+}
+
+.emotion-detail[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 20px;
+}
+
+/* Keep scrolling on the content replaced for each record. */
+.emotion-detail turbo-frame {
+  display: contents;
+}
+
+.emotion-detail__content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.emotion-detail__content:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.emotion-detail__swatch {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.emotion-detail__title {
+  margin: 0 0 20px;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.emotion-detail__content p {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  margin: 0;
+  padding-block: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.emotion-detail__content p > span {
+  font-weight: 600;
+}
+
+.emotion-detail__content .emotion-detail_memo {
+  display: block;
+  white-space: pre-wrap;
 }
 
 @media (max-width: 1060px) {
@@ -220,5 +293,11 @@
 
   .tree-records__title {
     text-align: center;
+  }
+
+  .emotion-detail {
+    width: min(calc(100% - 24px), 520px);
+    max-height: calc(100dvh - 24px);
+    padding: 24px 16px;
   }
 }

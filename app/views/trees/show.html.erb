@@ -124,13 +124,14 @@
 
     <dialog
       id="emotion-detail"
+      class="emotion-detail"
       data-emotion-detail-target="dialog"
       aria-labelledby="emotion-detail-title"
     >
       <%= turbo_frame_tag "emotion_detail",
                           data: { action: "turbo:frame-load->emotion-detail#open" } %>
 
-      <button type="button" data-action="click->emotion-detail#close">
+      <button type="button" class="button button--secondary" data-action="click->emotion-detail#close">
         閉じる
       </button>
     </dialog>
