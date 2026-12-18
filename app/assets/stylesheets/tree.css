@@ -254,10 +254,19 @@ body:has(.emotion-detail:modal) {
 
 .emotion-detail__title {
   margin: 0 0 20px;
+  text-align: center;
   font-family: var(--font-serif);
   font-size: 1.5rem;
   font-weight: 500;
   line-height: 1.5;
+}
+
+.emotion-detail__label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
 }
 
 .emotion-detail__content p {

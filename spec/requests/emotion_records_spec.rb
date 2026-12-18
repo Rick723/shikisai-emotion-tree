@@ -345,7 +345,9 @@ RSpec.describe "Emotion input", type: :request do
         page = response.parsed_body
 
         expect(response).to have_http_status(:ok)
-        expect(page.at_css(".emotion-detail_emotion").text.squish).to eq("感情の種類： うれしい")
+        title = page.at_css("h3#emotion-detail-title")
+        expect(title.at_css(".emotion-detail__label").text.strip).to eq("感情の記録")
+        expect(title.text.squish).to eq("感情の記録 うれしい")
         expect(page.at_css(".emotion-detail_strength").text.squish).to eq("強さ： 72")
         expect(page.at_css(".emotion-detail_afterglow").text.squish).to eq("余韻： 64")
         expect(page.at_css(".emotion-detail_date").text.squish).to eq("記録日： 2026-09-10")
@@ -362,7 +364,7 @@ RSpec.describe "Emotion input", type: :request do
         expect(response).to have_http_status(:ok)
         frame = response.parsed_body.at_css("turbo-frame#emotion_detail")
         expect(frame.at_css(".emotion-detail__content")["data-record-id"]).to eq(record.id.to_s)
-        expect(frame.at_css("#emotion-detail-title").text.strip).to eq("うれしいの感情詳細")
+        expect(frame.at_css("h3#emotion-detail-title").text.squish).to eq("感情の記録 うれしい")
         expect(frame.at_css(".emotion-detail_memo").text.strip).to eq("メモ： #{memo}")
       end
 

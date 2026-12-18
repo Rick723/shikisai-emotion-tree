@@ -2,13 +2,10 @@
 <%= turbo_frame_tag "emotion_detail" do %>
   <div class="emotion-detail__content" data-record-id="<%= @emotion_record.id %>" tabindex="0">
     <h3 id="emotion-detail-title" class="emotion-detail__title">
+      <span class="emotion-detail__label">感情の記録</span>
       <span class="emotion-detail__swatch" style="background-color: <%= @emotion_record.emotion.color_code %>" aria-hidden="true"></span>
-      <%= t("emotions.#{@emotion_record.emotion.name}") %>の感情詳細
+      <%= t("emotions.#{@emotion_record.emotion.name}") %>
     </h3>
-
-    <p class="emotion-detail_emotion">
-      <span>感情の種類：</span> <%= t("emotions.#{@emotion_record.emotion.name}") %>
-    </p>
 
     <p class="emotion-detail_strength">
       <span>強さ：</span> <%= @emotion_record.strength %>
