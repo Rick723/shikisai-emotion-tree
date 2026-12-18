@@ -34,6 +34,9 @@
       <% end %>
     </header>
 
+    <% detail_link = { turbo_frame: "emotion_detail", emotion_detail_target: "link",
+                       action: "mouseenter->emotion-detail#highlight mouseleave->emotion-detail#clear
+                                focus->emotion-detail#highlight blur->emotion-detail#clear" } %>
     <div class="tree-page__content">
       <figure class="tree-visual">
         <div
@@ -43,7 +46,7 @@
         >
           <%= render "shared/tree_base", alt: "" %>
 
-          <% @emotion_records.each do |record| %>
+          <% @emotion_records.each_with_index do |record, index| %>
             <span
               class="tree-visual__color"
               style="--tree-color: <%= record.emotion.color_code %>; --tree-x: <%= record.position_x %>%; --tree-y: <%= record.position_y %>%; --tree-radius: <%= (10 + record.strength * 0.2).round(1) %>%; --tree-opacity: <%= (0.4 + record.afterglow * 0.006).round(3) %>"
@@ -54,8 +57,8 @@
                         emotion_record_path(record.id),
                         class: "tree-visual__emotion-link",
                         style: "--tree-color: #{record.emotion.color_code}; --tree-x: #{record.position_x}%; --tree-y: #{record.position_y}%;",
-                        aria: { label: "#{t("emotions.#{record.emotion.name}")}の詳細を見る" },
-                        data: { turbo_frame: "emotion_detail" } %>
+                        aria: { label: "#{t("emotions.#{record.emotion.name}")}の詳細を見る（#{index + 1}件目）" },
+                        data: detail_link.merge(record_id: record.id) %>
           <% end %>
         </div>
 
@@ -78,17 +81,18 @@
           </p>
         <% else %>
           <ul class="tree-records__list">
-            <% @emotion_records.each do |record| %>
+            <% @emotion_records.each_with_index do |record, index| %>
               <li class="tree-records__item">
                 <%= link_to emotion_record_path(record.id),
                             class: "tree-records__link",
-                            data: { turbo_frame: "emotion_detail" } do %>
+                            data: detail_link.merge(record_id: record.id) do %>
                   <span
                     class="tree-records__swatch"
                     style="background-color: <%= record.emotion.color_code %>"
                     aria-hidden="true"
                   ></span>
 
+                  <span class="tree-records__order"><%= index + 1 %>件目</span>
                   <span class="tree-records__name">
                     <%= t("emotions.#{record.emotion.name}") %>
                   </span>

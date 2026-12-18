@@ -1,18 +1,27 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [
-    "dialog"
-  ]
+  static targets = ["dialog", "link"]
 
-  open() {
-    this.dialogTarget.showModal();
+  highlight(event) {
+    this.mark(event.currentTarget.dataset.recordId)
   }
 
+  clear() {
+    this.mark(null)
+  }
+
+  mark(id) {
+    for (const link of this.linkTargets) {
+      link.classList.toggle("is-highlighted", link.dataset.recordId === id)
+    }
+  }
+
+  open() {
+    this.dialogTarget.showModal()
+  }
 
   close() {
-    if (this.dialogTarget.open) {
-    this.dialogTarget.close();
-    }
+    this.dialogTarget.close()
   }
 }
