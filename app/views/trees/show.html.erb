@@ -67,52 +67,52 @@
         <% end %>
       </figure>
 
-      <section class="tree-legend" aria-labelledby="tree-legend-title">
-        <h2 id="tree-legend-title" class="tree-legend__title">
+      <section class="tree-records" aria-labelledby="tree-records-title">
+        <h2 id="tree-records-title" class="tree-records__title">
           この日の感情記録： <%= @emotion_records.size %>件
         </h2>
 
         <% if @emotion_records.empty? %>
-          <p class="tree-legend__empty">
+          <p class="tree-records__empty">
             感情がまだ記録されていません
           </p>
         <% else %>
-          <ul class="tree-legend__list">
+          <ul class="tree-records__list">
             <% @emotion_records.each do |record| %>
-              <li class="tree-legend__item">
+              <li class="tree-records__item">
                 <%= link_to emotion_record_path(record.id),
-                            class: "tree-legend__link",
+                            class: "tree-records__link",
                             data: { turbo_frame: "emotion_detail" } do %>
                   <span
-                    class="tree-legend__swatch"
+                    class="tree-records__swatch"
                     style="background-color: <%= record.emotion.color_code %>"
                     aria-hidden="true"
                   ></span>
 
-                  <span class="tree-legend__name">
+                  <span class="tree-records__name">
                     <%= t("emotions.#{record.emotion.name}") %>
                   </span>
 
                   <% if record.felt_at.present? %>
-                    <span class="tree-legend__time">
+                    <span class="tree-records__time">
                       <%= record.felt_at.strftime("%H:%M") %>
                     </span>
                   <% else %>
-                    <span class="tree-legend__time">時刻なし</span>
+                    <span class="tree-records__time">時刻なし</span>
                   <% end %>
 
                   <% if record.memo.present? %>
                     <% if record.memo.length <= 10 %>
-                      <span class="tree-legend__memo">
+                      <span class="tree-records__memo">
                         <%= record.memo %>
                       </span>
                     <% else %>
-                      <span class="tree-legend__memo">
+                      <span class="tree-records__memo">
                         <%= record.memo[0, 10] + "…" %>
                       </span>
                     <% end %>
                   <% else %>
-                    <span class="tree-legend__memo">メモなし</span>
+                    <span class="tree-records__memo">メモなし</span>
                   <% end %>
                 <% end %>
               </li>

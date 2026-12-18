@@ -114,44 +114,75 @@
   margin: 0 0 16px;
 }
 
-.tree-legend {
-  padding: 28px 24px;
+.tree-records {
+  padding: 20px 16px;
   border: 1px solid var(--color-border);
   border-radius: calc(var(--border-radius) + 10px);
   background-color: var(--color-surface);
+  overflow-wrap: anywhere;
 }
 
-.tree-legend__title {
-  margin: 0 0 24px;
+.tree-records__title {
+  margin: 0 0 12px;
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 500;
 }
 
-.tree-legend__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 16px;
+.tree-records__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tree-legend__item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  text-align: center;
-  overflow-wrap: anywhere;
+.tree-records__item + .tree-records__item {
+  border-top: 1px solid var(--color-border);
 }
 
+.tree-records__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 12px 8px;
+  border-radius: var(--border-radius);
+  text-decoration: none;
+}
+
+.tree-records__link:hover {
+  background-color: var(--color-background);
+}
+
+.tree-records__swatch,
 .tree-legend__swatch {
   width: 24px;
   height: 24px;
   border: 1px solid rgb(52 57 52 / 15%);
   border-radius: 50%;
+}
+
+.tree-records__name {
+  font-weight: 500;
+}
+
+.tree-records__time,
+.tree-records__memo,
+.tree-records__empty {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.tree-records__time {
+  white-space: nowrap;
+}
+
+.tree-records__memo {
+  grid-column: 2 / -1;
+}
+
+.tree-records__empty {
+  margin: 0;
+  text-align: center;
 }
 
 @media (max-width: 1060px) {
@@ -183,20 +214,11 @@
     max-width: 440px;
   }
 
-  .tree-legend {
+  .tree-records {
     padding: 24px 12px;
   }
 
-  .tree-legend__title {
+  .tree-records__title {
     text-align: center;
-  }
-
-  .tree-legend__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px 8px;
-  }
-
-  .tree-legend__item {
-    font-size: 0.8125rem;
   }
 }
